@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Pelea Matemática - Fracciones</title>
+<style>
+body{
+    font-family:Arial, sans-serif;
+    text-align:center;
+    background:#140000;
+    color:white;
+}
+h1{color:#ff4d4d; text-shadow:0 0 10px red, 0 0 20px yellow;}
+
+#game{
+    width:80%;
+    margin:auto;
+    padding:20px;
+    border-radius:10px;
+    background:#1a0000;
+    box-shadow:0 0 20px red, 0 0 40px #660000 inset;
+}
+
+.health-bar{
+    height:22px;
+    width:250px;
+    background:#4d0000;
+    border-radius:5px;
+    border:1px solid #ff0000;
+}
+
+.green{
+    height:22px;
+    background:linear-gradient(to right, #ff0000, #ff8800);
+    border-radius:5px;
+    transition:width .3s;
+}
+
+#log{
+    margin-top:20px;
+    height:110px;
+    overflow-y:auto;
+    padding:10px;
+    background:#000;
+    border:1px solid #660000;
+    border-radius:5px;
+    box-shadow:0 0 10px red inset;
+}
+
+.enemy,.player{
+    width:150px;
+    height:150px;
+    display:inline-block;
+    border-radius:10px;
+    margin:10px;
+    box-shadow:0 0 20px red;
+}
+.player{
+    background:url('https://i.imgur.com/8t5dvfu.png');
+    background-size:cover;
+}
+.enemy{
+    background:url('https://i.imgur.com/T8G1VZm.png');
+    background-size:cover;
+    animation:shake 1s infinite alternate;
+}
+
+@keyframes shake {
+    from { transform: translateX(-3px) rotate(-1deg); }
+    to { transform: translateX(3px) rotate(1deg); }
+}
+
+button{
+    padding:10px 20px;
+    font-size:16px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    background:#ff1a1a;
+    color:white;
+    font-weight:bold;
+    text-shadow:0 0 5px yellow;
+    box-shadow:0 0 10px red;
+}
+button:hover{ background:#ff6600; }
+
+input{
+    padding:8px; 
+    font-size:20px; 
+    text-align:center; 
+    width:100px;
+    border:2px solid red;
+    border-radius:5px;
+    background:black;
+    color:white;
+}
+</style>
+</head>
+<body>
+
+<h1>🔥⚔️ Pelea Matemática: Fracciones 🔥</h1>
+<div id="game">
+    <div>
+        <div class="player"></div>
+        <div class="enemy"></div>
+    </div>
+
+    <h3 id="question"></h3>
+    <input type="text" id="answer" placeholder="a/b">
+    <button onclick="checkAnswer()">💥 Atacar</button>
+
+    <div style="margin-top:15px;">
+        <p>💙 Tu Vida</p>
+        <div class="health-bar"><div id="playerHP" class="green" style="width:250px"></div></div>
+        <p>💀 Vida Enemigo</p>
+        <div class="health-bar"><div id="enemyHP" class="green" style="width:250px"></div></div>
+    </div>
+
+    <div id="log"></div>
+</div>
+
+<script>
+let playerLife=250, enemyLife=250, level=1;
+let a,b,c,d,result, op;
+
+function gcd(x,y){return y===0? x : gcd(y,x%y);} // Para simplificar fracciones
+
+function newQuestion(){
+    // generar dos fracciones aleatorias
+    a=Math.floor(Math.random()*9)+1;
+    b=Math.floor(Math.random()*9)+1;
+    c=Math.floor(Math.random()*9)+1;
+    d=Math.floor(Math.random()*9)+1;
+
+    let operators=["+","-","*","/"];
+    op=operators[Math.floor(Math.random()*4)];
+
+    if(op=="+"){result=[a*d+b*c, b*d];}
+    if(op=="-"){result=[a*d-b*c, b*d];}
+    if(op=="*"){result=[a*c, b*d];}
+    if(op=="/"){result=[a*d, b*c];}
+
+    // simplificar
+    let g=gcd(result[0], result[1]);
+    result=[result[0]/g, result[1]/g];
+
+    document.getElementById("question").innerText=`(${a}/${b}) ${op} (${c}/${d}) = ?`;
+}
+
+function checkAnswer(){
+    let ans=document.getElementById("answer").value.trim();
+    let [num,den] = ans.split("/").map(Number);
+
+    if(num===result[0] && den===result[1]){
+        enemyLife-=25;
+        log("🔥 ¡Ataque crítico!");
+    } else {
+        playerLife-=20;
+        log("💥 Fallaste. El enemigo contraataca.");
+    }
+
+    updateBars();
+    document.getElementById("answer").value="";
+
+    if(enemyLife<=0){
+        level++; enemyLife=250;
+        log("🎉 ¡Subiste de nivel! Cada vez más difícil...");
+    }
+    if(playerLife<=0){
+        alert("☠️ Te derrotaron. Recarga la página para intentarlo de nuevo.");
+        location.reload();
+    }
+
+    newQuestion();
+}
+
+function updateBars(){
+    document.getElementById("playerHP").style.width=playerLife+"px";
+    document.getElementById("enemyHP").style.width=enemyLife+"px";
+}
+
+function log(msg){
+    let box=document.getElementById("log");
+    box.innerHTML+=msg+"<br>";
+    box.scrollTop=box.scrollHeight;
+}
+
+newQuestion();
+</script>
+
+</body>
+</html>
